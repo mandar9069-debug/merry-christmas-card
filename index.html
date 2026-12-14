@@ -66,6 +66,8 @@
       font-family: Inter, system-ui, sans-serif;
       background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low));
       transition: background 800ms ease;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     button, select { font: inherit; }
@@ -223,6 +225,53 @@
     .pay-link:hover { transform: translateY(-2px); filter: brightness(1.08); }
     .upi-note { margin: 10px 0 0 !important; color: #cbd5e1; font-size: .72rem; }
 
+    .unlock {
+      max-width: 320px;
+      margin: 16px auto 0;
+      text-align: left;
+    }
+    .unlock label {
+      display: block;
+      margin-bottom: 7px;
+      color: #e2e8f0;
+      font-size: .78rem;
+    }
+    .unlock input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid rgba(255, 255, 255, .24);
+      border-radius: 10px;
+      color: #f8fafc;
+      background: rgba(2, 6, 23, .55);
+      text-transform: uppercase;
+    }
+    .unlock input::placeholder { color: #94a3b8; text-transform: none; }
+    .download-link {
+      width: 100%;
+      margin-top: 10px;
+      border: 0;
+    }
+    .download-link:disabled {
+      cursor: not-allowed;
+      filter: grayscale(.55);
+      opacity: .55;
+      transform: none;
+    }
+    .verification-note {
+      margin: 8px 0 0;
+      color: #fef3c7;
+      font-size: .68rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .copyright {
+      margin: 16px 0 0;
+      color: #94a3b8;
+      font-size: .66rem;
+      line-height: 1.5;
+    }
+
     .controls {
       display: flex;
       justify-content: center;
@@ -324,6 +373,19 @@
             </a>
             <p class="upi-note">Opens your UPI app with ₹10 pre-filled.</p>
           </div>
+
+          <div class="unlock">
+            <label for="utr">After payment, enter the 12-digit UPI reference/UTR</label>
+            <input id="utr" name="utr" type="text" inputmode="numeric" autocomplete="off"
+              minlength="12" maxlength="35" pattern="[A-Za-z0-9]{12,35}"
+              placeholder="Example: 123456789012">
+            <button id="downloadCard" class="pay-link download-link" type="button" disabled>
+              Download card
+            </button>
+            <p class="verification-note">This UTR is checked manually. A valid UTR does not prove payment on this static page.</p>
+          </div>
+
+          <p class="copyright">Original artwork. All rights reserved.<br>Personal use only; redistribution, resale, alteration, and commercial use are prohibited.</p>
         </div>
 
         <div class="controls">
@@ -353,6 +415,8 @@
 
   <script>
     (() => {
+      document.addEventListener("contextmenu", (event) => event.preventDefault());
+
       const stars = document.getElementById("stars");
       for (let i = 0; i < 80; i += 1) {
         const star = document.createElement("span");
@@ -399,6 +463,73 @@
         document.documentElement.dataset.theme = theme;
         localStorage.setItem("christmas-card-theme", theme);
       });
+
+      const utrInput = document.getElementById("utr");
+      const downloadButton = document.getElementById("downloadCard");
+      utrInput.addEventListener("input", () => {
+        utrInput.value = utrInput.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+        downloadButton.disabled = !/^[A-Z0-9]{12,35}$/.test(utrInput.value);
+      });
+
+      function downloadCard() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1350;
+        const context = canvas.getContext("2d");
+
+        const gradient = context.createLinearGradient(0, 0, 0, canvas.height);
+        gradient.addColorStop(0, "#050a18");
+        gradient.addColorStop(.55, "#0d1d3d");
+        gradient.addColorStop(1, "#173059");
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+
+        context.fillStyle = "rgba(255, 249, 219, .95)";
+        context.beginPath();
+        context.arc(890, 220, 78, 0, Math.PI * 2);
+        context.fill();
+
+        context.strokeStyle = "rgba(250, 204, 21, .55)";
+        context.lineWidth = 3;
+        context.beginPath();
+        context.roundRect(70, 100, 940, 1080, 36);
+        context.stroke();
+
+        context.textAlign = "center";
+        context.fillStyle = "#facc15";
+        context.font = "700 38px Georgia";
+        context.fillText("A LITTLE HOLIDAY MAGIC", 540, 270);
+
+        context.fillStyle = "#f8fafc";
+        context.font = "700 118px Georgia";
+        context.fillText("Merry", 540, 430);
+        context.fillText("Christmas", 540, 550);
+
+        context.fillStyle = "#fef3c7";
+        context.font = "italic 44px Georgia";
+        context.fillText("May your days be merry and bright.", 540, 650);
+
+        context.fillStyle = "#e2e8f0";
+        context.font = "34px Georgia";
+        context.fillText("Wishing you a season filled with warmth,", 540, 740);
+        context.fillText("wonder, and joy.", 540, 790);
+        context.fillText("May the new year bring you every happiness.", 540, 840);
+
+        context.fillStyle = "#fef3c7";
+        context.font = "italic 42px Georgia";
+        context.fillText("With love, Mandar", 540, 950);
+
+        context.fillStyle = "#94a3b8";
+        context.font = "24px Georgia";
+        context.fillText("Original artwork - All rights reserved", 540, 1050);
+        context.fillText("Personal use only", 540, 1090);
+
+        const link = document.createElement("a");
+        link.download = "merry-christmas-card.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+      downloadButton.addEventListener("click", downloadCard);
 
       const canvas = document.getElementById("snow");
       const ctx = canvas.getContext("2d");
