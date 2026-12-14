@@ -6,9 +6,7 @@
   <meta name="theme-color" content="#081326">
   <meta name="description" content="A little animated Christmas greeting card.">
   <title>Merry Christmas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='.9em' font-size='52'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
   <style>
     :root {
       color-scheme: dark;
@@ -161,7 +159,7 @@
       transition: transform 650ms cubic-bezier(.22, 1, .36, 1), background 800ms ease;
     }
 
-    .card.is-closed .greeting { opacity: .12; transform: scale(.96); }
+    .card.is-closed .greeting { opacity: 0; visibility: hidden; transform: scale(.96); }
     .greeting { transition: opacity 450ms ease, transform 450ms ease; }
     .eyebrow {
       margin: 0;
@@ -307,7 +305,7 @@
   <main>
     <div class="card-wrap">
       <section id="card" class="card" aria-label="Christmas greeting card">
-        <div class="greeting">
+        <div class="greeting" id="greeting">
           <p class="eyebrow">A little holiday magic</p>
           <h1>Merry<br>Christmas</h1>
           <p class="wish">May your days be merry and bright.</p>
@@ -329,7 +327,7 @@
         </div>
 
         <div class="controls">
-          <button id="toggleCard" type="button" aria-pressed="false">Close card</button>
+          <button id="toggleCard" type="button" aria-controls="greeting" aria-pressed="false">Close card</button>
           <label class="sr-only" for="theme">Card theme</label>
           <select id="theme" aria-label="Card theme">
             <option value="midnight">Midnight</option>
@@ -380,15 +378,26 @@
       }
 
       const card = document.getElementById("card");
+      const greeting = document.getElementById("greeting");
       const toggle = document.getElementById("toggleCard");
       toggle.addEventListener("click", () => {
         const closed = card.classList.toggle("is-closed");
         toggle.textContent = closed ? "Open card" : "Close card";
         toggle.setAttribute("aria-pressed", String(closed));
+        greeting.setAttribute("aria-hidden", String(closed));
       });
 
-      document.getElementById("theme").addEventListener("change", (event) => {
-        document.documentElement.dataset.theme = event.target.value;
+      const themeSelect = document.getElementById("theme");
+      const savedTheme = localStorage.getItem("christmas-card-theme");
+      if (["midnight", "hearth", "aurora"].includes(savedTheme)) {
+        document.documentElement.dataset.theme = savedTheme;
+        themeSelect.value = savedTheme;
+      }
+
+      themeSelect.addEventListener("change", (event) => {
+        const theme = event.target.value;
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem("christmas-card-theme", theme);
       });
 
       const canvas = document.getElementById("snow");
@@ -419,20 +428,22 @@
       function animate() {
         ctx.clearRect(0, 0, width, height);
         for (const flake of flakes) {
-          flake.y += flake.speed;
-          flake.x += flake.drift;
-          if (flake.y > height + 4) {
-            flake.y = -4;
-            flake.x = Math.random() * width;
+          if (!reduceMotion) {
+            flake.y += flake.speed;
+            flake.x += flake.drift;
+            if (flake.y > height + 4) {
+              flake.y = -4;
+              flake.x = Math.random() * width;
+            }
+            if (flake.x < -4) flake.x = width + 4;
+            if (flake.x > width + 4) flake.x = -4;
           }
-          if (flake.x < -4) flake.x = width + 4;
-          if (flake.x > width + 4) flake.x = -4;
           ctx.beginPath();
           ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(255,255,255,${flake.opacity})`;
           ctx.fill();
         }
-        requestAnimationFrame(animate);
+        if (!reduceMotion) requestAnimationFrame(animate);
       }
 
       window.addEventListener("resize", resize);
