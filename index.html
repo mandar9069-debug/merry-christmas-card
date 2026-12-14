@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081326">
+  <meta name="description" content="A little animated Christmas greeting card.">
+  <title>Merry Christmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --sky-top: #050a18;
+      --sky-mid: #0d1d3d;
+      --sky-low: #173059;
+      --card: rgba(11, 22, 46, .78);
+      --border: rgba(250, 204, 21, .5);
+      --accent: #facc15;
+      --warm: #fb923c;
+      --snow-top: #eef6ff;
+      --snow-bottom: #b9d1ee;
+    }
+
+    [data-theme="hearth"] {
+      --sky-top: #180909;
+      --sky-mid: #3a1414;
+      --sky-low: #64261c;
+      --card: rgba(42, 14, 14, .8);
+      --border: rgba(253, 224, 71, .55);
+      --accent: #fde047;
+      --warm: #f97316;
+      --snow-top: #fff5eb;
+      --snow-bottom: #e2c2ad;
+    }
+
+    [data-theme="aurora"] {
+      --sky-top: #04131c;
+      --sky-mid: #082f3c;
+      --sky-low: #0f4c5c;
+      --card: rgba(6, 32, 42, .8);
+      --border: rgba(103, 232, 249, .55);
+      --accent: #67e8f9;
+      --warm: #fde047;
+      --snow-top: #ecfeff;
+      --snow-bottom: #a5d8e6;
+    }
+
+    * { box-sizing: border-box; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: #f8fafc;
+      font-family: Inter, system-ui, sans-serif;
+      background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low));
+      transition: background 800ms ease;
+    }
+
+    button, select { font: inherit; }
+    button:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .sky { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+    #stars { position: absolute; inset: 0; }
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: white;
+      animation: twinkle var(--duration) ease-in-out infinite alternate;
+      animation-delay: var(--delay);
+    }
+    @keyframes twinkle { to { opacity: .2; transform: scale(.65); } }
+
+    .moon {
+      position: absolute;
+      top: 8vh;
+      right: 9vw;
+      width: clamp(58px, 9vw, 100px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff9db;
+      box-shadow: 0 0 38px 12px rgba(255, 234, 150, .3), 0 0 90px 28px rgba(255, 234, 150, .16);
+    }
+
+    .aurora {
+      position: absolute;
+      inset: -15% -10% auto;
+      height: 55vh;
+      opacity: .22;
+      filter: blur(40px);
+      background:
+        radial-gradient(ellipse at 25% 35%, rgba(45, 212, 191, .45), transparent 55%),
+        radial-gradient(ellipse at 65% 30%, rgba(56, 189, 248, .35), transparent 55%);
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    [data-theme="hearth"] .aurora { opacity: .08; }
+    [data-theme="aurora"] .aurora { opacity: .48; }
+    @keyframes drift { to { transform: translate(3%, 2%) scale(1.05); } }
+
+    .lights {
+      position: fixed;
+      z-index: 3;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 48px;
+      pointer-events: none;
+    }
+
+    .landscape {
+      position: fixed;
+      z-index: 1;
+      right: 0;
+      bottom: 86px;
+      left: 0;
+      height: 150px;
+      pointer-events: none;
+      background: linear-gradient(165deg, transparent 40%, #102446 40.2% 68%, #0a1831 68.2%);
+      clip-path: polygon(0 48%, 17% 23%, 33% 44%, 48% 20%, 67% 46%, 84% 25%, 100% 44%, 100% 100%, 0 100%);
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      min-height: calc(100vh - 86px);
+      place-items: center;
+      padding: 90px 18px 34px;
+    }
+
+    .card-wrap { width: min(100%, 560px); perspective: 1200px; }
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(26px, 6vw, 46px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: var(--card);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px rgba(255, 255, 255, .18);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      text-align: center;
+      transition: transform 650ms cubic-bezier(.22, 1, .36, 1), background 800ms ease;
+    }
+
+    .card.is-closed .greeting { opacity: .12; transform: scale(.96); }
+    .greeting { transition: opacity 450ms ease, transform 450ms ease; }
+    .eyebrow {
+      margin: 0;
+      color: var(--accent);
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 12px 0 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(3rem, 11vw, 5rem);
+      line-height: .98;
+      text-shadow: 0 0 28px rgba(250, 204, 21, .2);
+    }
+    .wish {
+      margin: 18px 0 0;
+      color: #fef3c7;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.25rem, 4vw, 1.65rem);
+      font-style: italic;
+    }
+    .message {
+      max-width: 390px;
+      margin: 18px auto 0;
+      color: #e2e8f0;
+      font-size: .95rem;
+      line-height: 1.75;
+    }
+    .signature {
+      margin: 18px 0 0;
+      color: #fef3c7;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      font-style: italic;
+    }
+
+    .gift {
+      max-width: 320px;
+      margin: 26px auto 0;
+      padding: 17px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(2, 6, 23, .35);
+    }
+    .gift p { margin: 0 0 8px; }
+    .gift .price { color: var(--accent); font-weight: 700; }
+    .pay-link {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      color: #111827;
+      background: var(--accent);
+      font-size: .9rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 180ms ease, filter 180ms ease;
+    }
+    .pay-link:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .upi-note { margin: 10px 0 0 !important; color: #cbd5e1; font-size: .72rem; }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .controls button, .controls select {
+      min-height: 40px;
+      padding: 8px 15px;
+      border: 1px solid rgba(255, 255, 255, .24);
+      border-radius: 999px;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, .08);
+      cursor: pointer;
+    }
+    .controls button:hover, .controls select:hover { background: rgba(255, 255, 255, .15); }
+    .controls select option { color: #111827; }
+
+    .snowbank {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      min-height: 86px;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(0px, 2vw, 18px);
+      padding: 12px 8px 0;
+      border-radius: 50% 50% 0 0 / 18px 18px 0 0;
+      background: linear-gradient(var(--snow-top), var(--snow-bottom));
+      box-shadow: 0 -8px 24px rgba(255, 255, 255, .18);
+    }
+    .dancer {
+      font-size: clamp(1.7rem, 5vw, 2.5rem);
+      animation: dance 1s ease-in-out infinite alternate;
+      animation-delay: var(--delay);
+      transform-origin: bottom center;
+    }
+    @keyframes dance {
+      to { transform: translateY(-8px) rotate(8deg); }
+    }
+
+    #snow {
+      position: fixed;
+      z-index: 4;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    @media (max-width: 420px) {
+      .message { font-size: .88rem; }
+      .snowbank { min-height: 72px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div id="stars"></div>
+    <div class="aurora"></div>
+    <div class="moon"></div>
+  </div>
+
+  <svg class="lights" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 5 Q360 42 720 10 T1440 18" fill="none" stroke="#64748b" stroke-width="2"/>
+    <g class="bulbs"></g>
+  </svg>
+  <div class="landscape" aria-hidden="true"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <main>
+    <div class="card-wrap">
+      <section id="card" class="card" aria-label="Christmas greeting card">
+        <div class="greeting">
+          <p class="eyebrow">A little holiday magic</p>
+          <h1>Merry<br>Christmas</h1>
+          <p class="wish">May your days be merry and bright.</p>
+          <p class="message">
+            Wishing you a season filled with warmth, wonder, and joy.
+            May the new year bring you every happiness.
+          </p>
+          <p class="signature">With love, Mandar</p>
+
+          <div class="gift">
+            <p>Send a Christmas gift via UPI</p>
+            <p class="price">₹10 per card</p>
+            <a class="pay-link"
+              href="upi://pay?pa=8779425343%40pthdfc&amp;pn=Mandar%20Gidh&amp;am=10.00&amp;cu=INR&amp;tn=Christmas%20Card%20Gift">
+              Pay ₹10 via UPI
+            </a>
+            <p class="upi-note">Opens your UPI app with ₹10 pre-filled.</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="toggleCard" type="button" aria-pressed="false">Close card</button>
+          <label class="sr-only" for="theme">Card theme</label>
+          <select id="theme" aria-label="Card theme">
+            <option value="midnight">Midnight</option>
+            <option value="hearth">Hearth</option>
+            <option value="aurora">Aurora</option>
+          </select>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="snowbank" aria-hidden="true">
+    <span class="dancer" style="--delay:-.1s">🎅</span>
+    <span class="dancer" style="--delay:-.6s">🎅</span>
+    <span class="dancer" style="--delay:-.3s">🎅</span>
+    <span class="dancer" style="--delay:-.8s">🎅</span>
+    <span class="dancer" style="--delay:-.4s">🎅</span>
+    <span class="dancer" style="--delay:-.7s">🎅</span>
+    <span class="dancer" style="--delay:-.2s">🎅</span>
+    <span class="dancer" style="--delay:-.9s">🎅</span>
+    <span class="dancer" style="--delay:-.5s">🎅</span>
+  </div>
+
+  <script>
+    (() => {
+      const stars = document.getElementById("stars");
+      for (let i = 0; i < 80; i += 1) {
+        const star = document.createElement("span");
+        star.className = "star";
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 78}%`;
+        star.style.setProperty("--duration", `${2 + Math.random() * 4}s`);
+        star.style.setProperty("--delay", `${Math.random() * 4}s`);
+        stars.appendChild(star);
+      }
+
+      const bulbGroup = document.querySelector(".bulbs");
+      const colors = ["#f87171", "#facc15", "#4ade80", "#60a5fa", "#f0abfc"];
+      for (let i = 0; i < 24; i += 1) {
+        const bulb = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        bulb.setAttribute("cx", String(20 + i * 61));
+        bulb.setAttribute("cy", String(16 + Math.sin(i * .55) * 9));
+        bulb.setAttribute("r", "5");
+        bulb.setAttribute("fill", colors[i % colors.length]);
+        bulb.style.filter = `drop-shadow(0 0 5px ${colors[i % colors.length]})`;
+        bulb.style.animation = `twinkle ${1.2 + Math.random()}s ease-in-out infinite alternate`;
+        bulbGroup.appendChild(bulb);
+      }
+
+      const card = document.getElementById("card");
+      const toggle = document.getElementById("toggleCard");
+      toggle.addEventListener("click", () => {
+        const closed = card.classList.toggle("is-closed");
+        toggle.textContent = closed ? "Open card" : "Close card";
+        toggle.setAttribute("aria-pressed", String(closed));
+      });
+
+      document.getElementById("theme").addEventListener("change", (event) => {
+        document.documentElement.dataset.theme = event.target.value;
+      });
+
+      const canvas = document.getElementById("snow");
+      const ctx = canvas.getContext("2d");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width = 0;
+      let height = 0;
+      let flakes = [];
+
+      function resize() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        const count = reduceMotion ? 25 : Math.min(110, Math.floor(width / 9));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: Math.random() * 2 + .7,
+          speed: Math.random() * .8 + .35,
+          drift: Math.random() * .5 - .25,
+          opacity: Math.random() * .55 + .25
+        }));
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        for (const flake of flakes) {
+          flake.y += flake.speed;
+          flake.x += flake.drift;
+          if (flake.y > height + 4) {
+            flake.y = -4;
+            flake.x = Math.random() * width;
+          }
+          if (flake.x < -4) flake.x = width + 4;
+          if (flake.x > width + 4) flake.x = -4;
+          ctx.beginPath();
+          ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${flake.opacity})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      animate();
+    })();
+  </script>
+</body>
+</html>
