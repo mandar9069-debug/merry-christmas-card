@@ -200,71 +200,22 @@
       font-style: italic;
     }
 
-    .gift {
+    .download-card {
       max-width: 320px;
       margin: 26px auto 0;
-      padding: 17px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: rgba(2, 6, 23, .35);
     }
-    .gift p { margin: 0 0 8px; }
-    .gift .price { color: var(--accent); font-weight: 700; }
-    .pay-link {
-      display: inline-block;
-      margin-top: 6px;
+    .download-card button {
+      min-height: 44px;
       padding: 11px 20px;
-      border-radius: 999px;
+      border: 0;
+      border-radius: 10px;
       color: #111827;
       background: var(--accent);
-      font-size: .9rem;
       font-weight: 700;
-      text-decoration: none;
+      cursor: pointer;
       transition: transform 180ms ease, filter 180ms ease;
     }
-    .pay-link:hover { transform: translateY(-2px); filter: brightness(1.08); }
-    .upi-note { margin: 10px 0 0 !important; color: #cbd5e1; font-size: .72rem; }
-
-    .unlock {
-      max-width: 320px;
-      margin: 16px auto 0;
-      text-align: left;
-    }
-    .unlock label {
-      display: block;
-      margin-bottom: 7px;
-      color: #e2e8f0;
-      font-size: .78rem;
-    }
-    .unlock input {
-      width: 100%;
-      min-height: 42px;
-      padding: 9px 12px;
-      border: 1px solid rgba(255, 255, 255, .24);
-      border-radius: 10px;
-      color: #f8fafc;
-      background: rgba(2, 6, 23, .55);
-      text-transform: uppercase;
-    }
-    .unlock input::placeholder { color: #94a3b8; text-transform: none; }
-    .download-link {
-      width: 100%;
-      margin-top: 10px;
-      border: 0;
-    }
-    .download-link:disabled {
-      cursor: not-allowed;
-      filter: grayscale(.55);
-      opacity: .55;
-      transform: none;
-    }
-    .verification-note {
-      margin: 8px 0 0;
-      color: #fef3c7;
-      font-size: .68rem;
-      line-height: 1.45;
-      text-align: center;
-    }
+    .download-card button:hover { transform: translateY(-2px); filter: brightness(1.08); }
     .copyright {
       margin: 16px 0 0;
       color: #94a3b8;
@@ -364,25 +315,8 @@
           </p>
           <p class="signature">With love, Mandar</p>
 
-          <div class="gift">
-            <p>Send a Christmas gift via UPI</p>
-            <p class="price">₹10 per card</p>
-            <a class="pay-link"
-              href="upi://pay?pa=8779425343%40pthdfc&amp;pn=Mandar%20Gidh&amp;am=10.00&amp;cu=INR&amp;tn=Christmas%20Card%20Gift">
-              Pay ₹10 via UPI
-            </a>
-            <p class="upi-note">Opens your UPI app with ₹10 pre-filled.</p>
-          </div>
-
-          <div class="unlock">
-            <label for="utr">After payment, enter the 12-digit UPI reference/UTR</label>
-            <input id="utr" name="utr" type="text" inputmode="numeric" autocomplete="off"
-              minlength="12" maxlength="35" pattern="[A-Za-z0-9]{12,35}"
-              placeholder="Example: 123456789012">
-            <button id="downloadCard" class="pay-link download-link" type="button" disabled>
-              Download card
-            </button>
-            <p class="verification-note">This UTR is checked manually. A valid UTR does not prove payment on this static page.</p>
+          <div class="download-card">
+            <button id="downloadCard" type="button">Download card</button>
           </div>
 
           <p class="copyright">Original artwork. All rights reserved.<br>Personal use only; redistribution, resale, alteration, and commercial use are prohibited.</p>
@@ -464,12 +398,7 @@
         localStorage.setItem("christmas-card-theme", theme);
       });
 
-      const utrInput = document.getElementById("utr");
       const downloadButton = document.getElementById("downloadCard");
-      utrInput.addEventListener("input", () => {
-        utrInput.value = utrInput.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-        downloadButton.disabled = !/^[A-Z0-9]{12,35}$/.test(utrInput.value);
-      });
 
       function downloadCard() {
         const canvas = document.createElement("canvas");
